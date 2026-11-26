@@ -1,0 +1,204 @@
+* {
+    font-family: Verdana, sans-serif;
+}
+
+body {
+    background-color: #eef2f5;
+    margin: 0;
+}
+
+.header {
+    background-color: white;
+    color: #012b70;
+    text-align: center;
+    padding: 15px;
+    border-bottom: 5px solid #ff7a00;
+}
+
+.logo {
+    height: 130px;
+}
+
+.header h1,
+.header p {
+    margin: 5px;
+}
+
+.tagline {
+    color: #ff7a00;
+    font-style: italic;
+    letter-spacing: 3px;
+    font-weight: bold;
+}
+
+.topnav {
+    overflow: hidden;
+    background-color: #012b70;
+    position: sticky;
+    top: 0;
+}
+
+.topnav a {
+    float: left;
+    display: block;
+    color: #f2f2f2;
+    text-align: center;
+    padding: 14px 16px;
+    text-decoration: none;
+}
+
+.topnav a:hover {
+    background-color: #ff7a00;
+    color: white;
+}
+
+.topnav a.right {
+    float: right;
+}
+
+.userbar {
+    margin: 10px 20px 0;
+    color: #012b70;
+}
+
+.box {
+    width: 320px;
+    margin: 25px auto;
+    padding: 20px;
+    border: 3px solid #012b70;
+    background-color: white;
+}
+
+h2,
+h3 {
+    margin-left: 20px;
+}
+
+.section {
+    display: none;
+    background-color: white;
+    border: 1px solid #ccc;
+    margin: 10px 20px 80px;
+    padding: 10px;
+}
+
+.row {
+    overflow: hidden;
+}
+
+.card {
+    float: left;
+    width: 21%;
+    padding: 1%;
+    margin: 0.5%;
+    border: 1px solid #ccc;
+    background-color: #f9f9f9;
+    text-align: center;
+    position: relative;
+}
+
+.card h3 {
+    margin-left: 0;
+}
+
+.badge {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background-color: red;
+    color: white;
+    padding: 2px 8px;
+}
+
+.big {
+    font-size: 28px;
+    color: #012b70;
+}
+
+.column {
+    float: left;
+    padding: 2%;
+}
+
+.column.side {
+    width: 26%;
+}
+
+.column.main {
+    width: 64%;
+}
+
+input {
+    width: 90%;
+    padding: 6px;
+    margin: 4px 0;
+}
+
+input.small {
+    width: 160px;
+}
+
+.btn {
+    width: auto;
+    background-color: #012b70;
+    color: white;
+    padding: 8px 14px;
+    border: none;
+}
+
+.btn:hover {
+    background-color: #ff7a00;
+}
+
+table {
+    width: 100%;
+    margin-top: 10px;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: left;
+}
+
+th {
+    background-color: #012b70;
+    color: white;
+}
+
+.ok {
+    color: green;
+}
+
+.warn {
+    color: orange;
+    font-weight: bold;
+}
+
+.low {
+    color: red;
+    font-weight: bold;
+}
+
+.footer {
+    background-color: #f1f1f1;
+    text-align: center;
+    padding: 10px;
+    clear: both;
+}
+
+.notice {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    width: 300px;
+    border: 3px solid #ff7a00;
+    background-color: white;
+    padding: 10px;
+}
+
+.notice p {
+    margin: 5px 0;
+}
