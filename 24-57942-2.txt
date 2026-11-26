@@ -1,0 +1,602 @@
+var users = [
+    { username: "admin", password: "1234", name: "Shop Admin", role: "admin" },
+    { username: "employee", password: "1234", name: "Rahim Employee", role: "employee" },
+    { username: "customer", password: "1234", name: "Karim Customer", role: "customer" }
+];
+var currentUser = null;
+
+var products = [
+    { id: 1, code: "TRV-001", name: "Rice 5kg", category: "Grocery", price: 450, qty: 20 },
+    { id: 2, code: "TRV-002", name: "Soap", category: "Cosmetics", price: 60, qty: 4 },
+    { id: 3, code: "TRV-003", name: "Notebook", category: "Stationery", price: 80, qty: 0 },
+    { id: 4, code: "TRV-004", name: "Cooking Oil", category: "Grocery", price: 180, qty: 12 },
+    { id: 5, code: "TRV-005", name: "Water Bottle", category: "Home Essentials", price: 350, qty: 25 },
+    { id: 6, code: "TRV-006", name: "Fan", category: "Electronics", price: 3200, qty: 8 },
+    { id: 7, code: "TRV-007", name: "Water Filter", category: "Home Appliance", price: 8500, qty: 3 },
+    { id: 8, code: "TRV-008", name: "Sugar 1kg", category: "Grocery", price: 120, qty: 30 },
+    { id: 9, code: "TRV-009", name: "Tea Bag 50pcs", category: "Grocery", price: 150, qty: 18 },
+    { id: 10, code: "TRV-010", name: "LED Bulb", category: "Electronics", price: 220, qty: 15 },
+    { id: 11, code: "TRV-011", name: "Pen Box (10pcs)", category: "Stationery", price: 100, qty: 10 }
+];
+
+var orders = [{
+    no: 1,
+    username: "customer",
+    customerName: "Karim Customer",
+    code: "TRV-005",
+    product: "Water Bottle",
+    qty: 2,
+    total: 700,
+    status: "Pending",
+    handledBy: ""
+}];
+
+var sales = [];
+
+var cart = [];
+
+var nextId = 12;
+var nextOrderNo = 2;
+var totalRevenue = 0;
+var LOW_STOCK_LIMIT = 5;
+var sectionNames = ["dashboard", "products", "users", "sell", "orders",
+    "sales", "shop", "myorders", "account"
+];
+
+function notify(message) {
+    document.getElementById("noticeText").innerHTML = message;
+}
+
+function findProduct(codeText) {
+    var code = codeText.trim().toUpperCase();
+    var i;
+    for (i = 0; i < products.length; i++) {
+        if (products[i].code === code) {
+            return products[i];
+        }
+    }
+    return null;
+}
+
+function statusClass(status) {
+    switch (status) {
+        case "Completed":
+            return "ok";
+        case "Pending":
+            return "warn";
+        default:
+            return "low";
+    }
+}
+
+function makeCard(title, value, showBadge) {
+    var card = "<div class='card'><h3>" + title + "</h3>";
+    if (showBadge) {
+        card += "<span class='badge'>!</span>";
+    }
+    card += "<p class='big'>" + value + "</p></div>";
+    return card;
+}
+
+function countLowStock() {
+    var i;
+    var count = 0;
+    for (i = 0; i < products.length; i++) {
+        if (products[i].qty <= LOW_STOCK_LIMIT) {
+            count++;
+        }
+    }
+    return count;
+}
+
+function getStockValue() {
+    var i;
+    var value = 0;
+    for (i = 0; i < products.length; i++) {
+        value += products[i].price * products[i].qty;
+    }
+    return value;
+}
+
+function countUsers(role) {
+    var i;
+    var count = 0;
+    for (i = 0; i < users.length; i++) {
+        if (users[i].role === role) {
+            count++;
+        }
+    }
+    return count;
+}
+
+function countOrders(status, username) {
+    var i;
+    var count = 0;
+    for (i = 0; i < orders.length; i++) {
+        if ((status == "" || orders[i].status === status) &&
+            (username == "" || orders[i].username === username)) {
+            count++;
+        }
+    }
+    return count;
+}
+
+function createProduct(name, category, priceText, qtyText) {
+    var i;
+
+    if (name == "" || category == "" || priceText == "" || qtyText == "") {
+        alert("All fields must be filled out");
+        return null;
+    }
+
+    var price = priceText * 1;
+    var qty = qtyText * 1;
+
+    if (!(price > 0)) {
+        alert("Price must be a number greater than 0");
+        return null;
+    }
+    if (!(qty >= 0)) {
+        alert("Quantity must be a number (0 or more)");
+        return null;
+    }
+
+    for (i = 0; i < products.length; i++) {
+        if (products[i].name.toLowerCase() === name.toLowerCase()) {
+            alert("This product already exists");
+            return null;
+        }
+    }
+
+    var code = "TRV-" + ("" + nextId).padStart(3, "0");
+    var product = {
+        id: nextId,
+        code: code,
+        name: name,
+        category: category,
+        price: price,
+        qty: qty
+    };
+
+    products.push(product);
+    nextId++;
+    return product;
+}
+
+function login() {
+    var user = document.getElementById("username").value.trim();
+    var pass = document.getElementById("password").value;
+    var found = null;
+    var i;
+
+    if (user == "" || pass == "") {
+        alert("Username and password must be filled out");
+        return false;
+    }
+
+    for (i = 0; i < users.length; i++) {
+        if (users[i].username === user && users[i].password === pass) {
+            found = users[i];
+        }
+    }
+
+    if (found == null) {
+        alert("Wrong username or password");
+        return false;
+    }
+
+    currentUser = found;
+    cart = [];
+    document.getElementById("loginSection").style.display = "none";
+    document.getElementById("registerSection").style.display = "none";
+    document.getElementById("app").style.display = "block";
+    document.getElementById("username").value = "";
+    document.getElementById("password").value = "";
+
+    document.getElementById("userInfo").innerHTML =
+        "Welcome, <b>" + currentUser.name + "</b> | Role: <b>" +
+        currentUser.role.toUpperCase() + "</b>";
+
+    buildMenu();
+    showSection("dashboard");
+    notify("Logged in as " + currentUser.role);
+    return false;
+}
+
+function showRegister() {
+    document.getElementById("loginSection").style.display = "none";
+    document.getElementById("registerSection").style.display = "block";
+    notify("Create a new customer account.");
+}
+
+function showLogin() {
+    document.getElementById("registerSection").style.display = "none";
+    document.getElementById("loginSection").style.display = "block";
+    notify("Please login to start.");
+}
+
+function registerCustomer() {
+    var name = document.getElementById("rname").value.trim();
+    var username = document.getElementById("rusername").value.trim();
+    var password = document.getElementById("rpassword").value;
+    var i;
+
+    if (name == "" || username == "" || password == "") {
+        alert("All fields must be filled out");
+        return false;
+    }
+    if (password.length < 4) {
+        alert("Password must be at least 4 characters");
+        return false;
+    }
+    for (i = 0; i < users.length; i++) {
+        if (users[i].username === username) {
+            alert("This username is already taken");
+            return false;
+        }
+    }
+
+    users.push({ username: username, password: password, name: name, role: "customer" });
+    alert("Account created! You can login now.");
+    notify("New customer registered: " + name);
+
+    document.getElementById("rname").value = "";
+    document.getElementById("rusername").value = "";
+    document.getElementById("rpassword").value = "";
+
+    showLogin();
+    return false;
+}
+
+function logout() {
+    currentUser = null;
+    cart = [];
+    document.getElementById("app").style.display = "none";
+    document.getElementById("registerSection").style.display = "none";
+    document.getElementById("loginSection").style.display = "block";
+    notify("Logged out. Please login to start.");
+}
+
+function menuLink(name, label) {
+    return "<a href='#' onclick=\"showSection('" + name + "'); return false;\">" + label + "</a>";
+}
+
+function buildMenu() {
+    var menu = "";
+
+    switch (currentUser.role) {
+        case "admin":
+            menu = menuLink("dashboard", "Dashboard") +
+                menuLink("products", "Products") +
+                menuLink("users", "Manage Users") +
+                menuLink("sales", "Sales Report");
+            break;
+        case "employee":
+            menu = menuLink("dashboard", "Dashboard") +
+                menuLink("sell", "Sell Product") +
+                menuLink("products", "Products") +
+                menuLink("orders", "Customer Orders") +
+                menuLink("sales", "My Sales");
+            break;
+        case "customer":
+            menu = menuLink("dashboard", "Dashboard") +
+                menuLink("shop", "Shop") +
+                menuLink("myorders", "My Orders") +
+                menuLink("account", "My Account");
+            break;
+        default:
+            menu = "";
+    }
+
+    menu += "<a href='#' class='right' onclick=\"logout(); return false;\">Logout</a>";
+    document.getElementById("menu").innerHTML = menu;
+}
+
+function showSection(name) {
+    var i;
+    var title = "";
+    var role = currentUser.role;
+
+    for (i = 0; i < sectionNames.length; i++) {
+        document.getElementById(sectionNames[i]).style.display = "none";
+    }
+    document.getElementById(name).style.display = "block";
+
+    switch (name) {
+        case "dashboard":
+            title = role.toUpperCase() + " Dashboard";
+            renderDashboard();
+            break;
+        case "products":
+            title = "Product Management";
+            document.getElementById("adminPanel").style.display = (role == "admin") ? "block" : "none";
+            document.getElementById("employeePanel").style.display = (role == "employee") ? "block" : "none";
+            renderProducts("");
+            break;
+        case "users":
+            title = "Manage Users";
+            renderUsers();
+            break;
+        case "sell":
+            title = "Sell Product";
+            renderSaleProducts();
+            break;
+        case "orders":
+            title = "Customer Orders";
+            renderOrders();
+            break;
+        case "sales":
+            if (role == "admin") {
+                title = "Sales Report (all sales)";
+            } else {
+                title = "My Sales";
+            }
+            renderSales();
+            break;
+        case "shop":
+            title = "Shop";
+            renderShop("");
+            renderCart();
+            break;
+        case "myorders":
+            title = "My Orders";
+            renderMyOrders();
+            break;
+        case "account":
+            title = "My Account";
+            renderAccount();
+            break;
+        default:
+            title = "Trivora Shop Management System";
+    }
+
+    document.getElementById("pageTitle").innerHTML = title;
+}
+
+function renderDashboard() {
+    var cards = "";
+    var note = "";
+    var i;
+    var mySales = 0;
+    var spent = 0;
+    var lowNames = [];
+
+    for (i = 0; i < products.length; i++) {
+        if (products[i].qty <= LOW_STOCK_LIMIT) {
+            lowNames.push(products[i].name);
+        }
+    }
+
+    switch (currentUser.role) {
+        case "admin":
+            cards = makeCard("Total Products", products.length, false) +
+                makeCard("Stock Value", getStockValue() + " Tk", false) +
+                makeCard("Low Stock Items", countLowStock(), true) +
+                makeCard("Total Revenue", totalRevenue + " Tk", false) +
+                makeCard("Employees", countUsers("employee"), false) +
+                makeCard("Customers", countUsers("customer"), false) +
+                makeCard("Pending Orders", countOrders("Pending", ""), false) +
+                makeCard("Total Orders", countOrders("", ""), false);
+            break;
+
+        case "employee":
+            for (i = 0; i < sales.length; i++) {
+                if (sales[i].soldBy === currentUser.username) {
+                    mySales += sales[i].total;
+                }
+            }
+            cards = makeCard("Total Products", products.length, false) +
+                makeCard("Low Stock Items", countLowStock(), true) +
+                makeCard("Pending Orders", countOrders("Pending", ""), true) +
+                makeCard("My Sales Total", mySales + " Tk", false);
+            break;
+
+        case "customer":
+            for (i = 0; i < orders.length; i++) {
+                if (orders[i].username === currentUser.username && orders[i].status === "Completed") {
+                    spent += orders[i].total;
+                }
+            }
+            cards = makeCard("My Orders", countOrders("", currentUser.username), false) +
+                makeCard("Pending", countOrders("Pending", currentUser.username), false) +
+                makeCard("Completed", countOrders("Completed", currentUser.username), false) +
+                makeCard("Items in Cart", cart.length, false);
+            break;
+    }
+
+    document.getElementById("dashCards").innerHTML = cards;
+
+    if (currentUser.role == "customer") {
+        note = "Go to <b>Shop</b> to add products to your cart and place an order.";
+    } else if (lowNames.length == 0) {
+        note = "All products are well stocked.";
+    } else {
+        note = "<b>Please restock:</b> " + lowNames.join(", ");
+    }
+    document.getElementById("dashText").innerHTML = note;
+}
+
+function renderProducts(filterText) {
+    var isAdmin = (currentUser.role == "admin");
+    var text = "<table><tr><th>Code</th><th>Name</th><th>Category</th>" +
+        "<th>Price</th><th>Qty</th><th>Status</th>";
+    var i;
+    var p;
+    var status;
+    var shown = 0;
+    var search = filterText.toLowerCase();
+
+    if (isAdmin) {
+        text += "<th>Action</th>";
+    }
+    text += "</tr>";
+
+    for (i = 0; i < products.length; i++) {
+        p = products[i];
+
+        if (search == "" ||
+            p.code.toLowerCase().includes(search) ||
+            p.name.toLowerCase().includes(search) ||
+            p.category.toLowerCase().includes(search)) {
+
+            if (p.qty == 0) {
+                status = "<td class='low'>Out of stock</td>";
+            } else if (p.qty <= LOW_STOCK_LIMIT) {
+                status = "<td class='warn'>Low stock</td>";
+            } else {
+                status = "<td class='ok'>In stock</td>";
+            }
+
+            text += "<tr><td>" + p.code + "</td>" +
+                "<td>" + p.name + "</td>" +
+                "<td>" + p.category + "</td>" +
+                "<td>" + p.price + "</td>" +
+                "<td>" + p.qty + "</td>" +
+                status;
+
+            if (isAdmin) {
+                text += "<td><button onclick='deleteProduct(" + p.id + ")'>Delete</button></td>";
+            }
+            text += "</tr>";
+            shown++;
+        }
+    }
+
+    text += "</table>";
+
+    if (shown == 0) {
+        text = "<p>No products found.</p>";
+    }
+    document.getElementById("productTable").innerHTML = text;
+}
+
+function searchProducts() {
+    renderProducts(document.getElementById("searchText").value);
+}
+
+function clearSearch() {
+    document.getElementById("searchText").value = "";
+    renderProducts("");
+}
+
+function addProduct() {
+    var name = document.getElementById("pname").value.trim();
+    var category = document.getElementById("pcategory").value.trim();
+    var priceText = document.getElementById("pprice").value;
+    var qtyText = document.getElementById("pqty").value;
+
+    if (currentUser.role != "admin") {
+        alert("Only the admin can use this panel");
+        return false;
+    }
+
+    var product = createProduct(name, category, priceText, qtyText);
+    if (product == null) {
+        return false;
+    }
+
+    notify("Product added: " + product.name + "<br>Code: <b>" + product.code + "</b>");
+
+    document.getElementById("pname").value = "";
+    document.getElementById("pcategory").value = "";
+    document.getElementById("pprice").value = "";
+    document.getElementById("pqty").value = "";
+
+    renderProducts("");
+    return false;
+}
+
+function addProductEmployee() {
+    var name = document.getElementById("epname").value.trim();
+    var category = document.getElementById("epcategory").value.trim();
+    var priceText = document.getElementById("epprice").value;
+    var qtyText = document.getElementById("epqty").value;
+
+    if (currentUser.role != "employee") {
+        alert("Only an employee can use this panel");
+        return false;
+    }
+
+    var product = createProduct(name, category, priceText, qtyText);
+    if (product == null) {
+        return false;
+    }
+
+    notify("Product added by employee: " + product.name + "<br>Code: <b>" + product.code + "</b>");
+
+    document.getElementById("epname").value = "";
+    document.getElementById("epcategory").value = "";
+    document.getElementById("epprice").value = "";
+    document.getElementById("epqty").value = "";
+
+    renderProducts("");
+    return false;
+}
+
+function updatePrice() {
+    var codeText = document.getElementById("ucode").value;
+    var priceText = document.getElementById("uprice").value;
+
+    if (currentUser.role != "admin") {
+        alert("Only the admin can change prices");
+        return false;
+    }
+    if (codeText == "" || priceText == "") {
+        alert("Product code and new price must be filled out");
+        return false;
+    }
+
+    var newPrice = priceText * 1;
+    if (!(newPrice > 0)) {
+        alert("Price must be a number greater than 0");
+        return false;
+    }
+
+    var product = findProduct(codeText);
+    if (product == null) {
+        alert("No product found with this code");
+        return false;
+    }
+
+    var oldPrice = product.price;
+    product.price = newPrice;
+    notify(product.name + " price changed from " + oldPrice + " to " + newPrice + " Tk");
+
+    document.getElementById("ucode").value = "";
+    document.getElementById("uprice").value = "";
+    renderProducts("");
+    return false;
+}
+
+function deleteProduct(id) {
+    var newList = [];
+    var i;
+    var deletedName = "";
+
+    if (currentUser.role != "admin") {
+        alert("Only the admin can delete products");
+        return;
+    }
+
+    for (i = 0; i < products.length; i++) {
+        if (products[i].id == id) {
+            deletedName = products[i].name;
+        } else {
+            newList.push(products[i]);
+        }
+    }
+
+    products = newList;
+    notify("Product deleted: " + deletedName);
+    renderProducts("");
+}
+
+function removeLastProduct() {
+    if (currentUser.role != "admin") {
+        alert("Only the admin can remove products");
+        return;
+    }
+    if (products.length == 0) {
+        alert("There are no products to remove");
+        return;
+    }
