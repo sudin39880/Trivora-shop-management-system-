@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trivora Shop Management System</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+ 
+  <!-- Header -->
+  <div class="header">
+    <img src="logo.png" alt="Trivora Logo" class="logo">
+    <h1>Trivora Shop Management System</h1>
+    <p class="tagline">Dream • Innovate • Grow</p>
+  </div>
+ 
+  <!-- Login page -->
+  <div id="loginSection" class="authBox">
+    <h2>Login</h2>
+    <p>Welcome to Trivora. Please enter your username and password.</p>
+    <form name="loginForm" onsubmit="return login()">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password">
+      <input type="submit" class="btn" value="Login">
+    </form>
+    <hr>
+    <h3>Demo Accounts</h3>
+    <table>
+      <tr><th>Role</th><th>Username</th><th>Password</th></tr>
+      <tr><td>Admin</td><td>admin</td><td>1234</td></tr>
+      <tr><td>Employee</td><td>employee</td><td>1234</td></tr>
+      <tr><td>Customer</td><td>customer</td><td>1234</td></tr>
+    </table>
+    <p>New customer?</p>
+    <button class="btn" type="button" onclick="showRegister()">Create Customer Account</button>
+    <p class="smallNote">Demo project only: information is kept in memory and resets when the page is refreshed.</p>
+  </div>
+ 
+  <!-- Customer registration page -->
+  <div id="registerSection" class="authBox" style="display:none;">
+    <h2>Customer Registration</h2>
+    <form name="registerForm" onsubmit="return registerCustomer()">
+      <label for="rname">Full Name</label>
+      <input type="text" id="rname" name="rname">
+      <label for="rusername">Username</label>
+      <input type="text" id="rusername" name="rusername">
+      <label for="rpassword">Password (at least 4 characters)</label>
+      <input type="password" id="rpassword" name="rpassword">
+      <input type="submit" class="btn" value="Create Account">
+    </form>
+    <button class="btn secondary" type="button" onclick="showLogin()">Back to Login</button>
+  </div>
+ 
+  <!-- Main application -->
+  <div id="app" style="display:none;">
+    <div class="topnav" id="menu"></div>
+    <p id="userInfo" class="userbar"></p>
+    <h2 id="pageTitle" class="pageTitle">Dashboard</h2>
+ 
+    <!-- Dashboard -->
+    <div id="dashboard" class="section">
+      <h3>Shop Overview</h3>
+      <div id="dashCards" class="row"></div>
+      <p id="dashText"></p>
+    </div>
+ 
+    <!-- Product management for Admin and Employee -->
+    <div id="products" class="section">
+      <div class="row">
+        <div class="column side" id="productControls">
+          <h3>Add New Product</h3>
+          <form name="productForm" onsubmit="return addProduct()">
+            <label for="pname">Product Name</label>
+            <input type="text" id="pname" name="pname">
+            <label for="pcategory">Category</label>
+            <input type="text" id="pcategory" name="pcategory">
+            <label for="pprice">Price (Tk)</label>
+            <input type="text" id="pprice" name="pprice">
+            <label for="pqty">Quantity</label>
+            <input type="text" id="pqty" name="pqty">
+            <input type="submit" class="btn" value="Add Product">
+          </form>
+ 
+          <hr>
+          <h3>Restock Product</h3>
+          <form name="restockForm" onsubmit="return restockProduct()">
+            <label for="rcode">Product Code</label>
+            <input type="text" id="rcode" name="rcode">
+            <label for="rqty">Quantity to Add</label>
+            <input type="text" id="rqty" name="rqty">
+            <input type="submit" class="btn" value="Add Stock">
+          </form>
+ 
+          <div id="adminProductControls" style="display:none;">
+            <hr>
+            <h3>Change Product Price</h3>
+            <form name="priceForm" onsubmit="return updateProductPrice()">
+              <label for="priceCode">Product Code</label>
+              <input type="text" id="priceCode" name="priceCode">
+              <label for="newPrice">New Price (Tk)</label>
+              <input type="text" id="newPrice" name="newPrice">
+              <input type="submit" class="btn" value="Update Price">
+            </form>
+            <hr>
+            <h3>Remove Product</h3>
+            <form name="deleteProductForm" onsubmit="return deleteProduct()">
+              <label for="dcode">Product Code</label>
+              <input type="text" id="dcode" name="dcode">
+              <input type="submit" class="btn danger" value="Remove Product">
+            </form>
+          </div>
+        </div>
+        <div class="column main">
+          <h3>Product List</h3>
+          <div id="productTable"></div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- User management for Admin -->
+    <div id="users" class="section">
+      <div class="row">
+        <div class="column side">
+          <h3>Add Employee or Customer</h3>
+          <form name="userForm" onsubmit="return addUser()">
+            <label for="uname">Full Name</label>
+            <input type="text" id="uname" name="uname">
+            <label for="uusername">Username</label>
+            <input type="text" id="uusername" name="uusername">
+            <label for="upassword">Password</label>
+            <input type="password" id="upassword" name="upassword">
+            <label for="urole">Role</label>
+            <select id="urole" name="urole">
+              <option value="employee">Employee</option>
+              <option value="customer">Customer</option>
+            </select>
+            <input type="submit" class="btn" value="Add User">
+          </form>
+          <hr>
+          <h3>Remove User</h3>
+          <form name="removeUserForm" onsubmit="return removeUser()">
+            <label for="removeUsername">Username</label>
+            <input type="text" id="removeUsername" name="removeUsername">
+            <input type="submit" class="btn danger" value="Remove User">
+          </form>
+        </div>
+        <div class="column main">
+          <h3>Registered Users</h3>
+          <div id="userTable"></div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- Counter sale for Employee -->
+    <div id="sell" class="section">
+      <div class="row">
+        <div class="column side">
+          <h3>Sell at Counter</h3>
+          <form name="saleForm" onsubmit="return sellProduct()">
+            <label for="scode">Product Code</label>
+            <input type="text" id="scode" name="scode">
+            <label for="sqty">Quantity</label>
+            <input type="text" id="sqty" name="sqty">
+            <label for="scustomer">Customer Name (optional)</label>
+            <input type="text" id="scustomer" name="scustomer">
+            <input type="submit" class="btn" value="Complete Sale">
+          </form>
+          <p id="saleMessage"></p>
+        </div>
+        <div class="column main">
+          <h3>Available Products</h3>
+          <div id="saleProductTable"></div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- Employee order processing -->
+    <div id="orders" class="section">
+      <h3>Customer Orders</h3>
+      <p>Confirm or reject orders placed by customers.</p>
+      <div id="ordersTable"></div>
+    </div>
+ 
+    <!-- Sales history -->
+    <div id="sales" class="section">
+      <h3>Sales History</h3>
+      <p id="salesSummary"></p>
+      <div id="salesTable"></div>
+    </div>
+ 
+    <!-- Customer shop and cart -->
+    <div id="shop" class="section">
+      <div class="row">
+        <div class="column side">
+          <h3>My Shopping Cart</h3>
+          <div id="cartTable"></div>
+          <p id="cartSummary"></p>
+          <button class="btn" type="button" onclick="placeCartOrder()">Place Cart Order</button>
+          <hr>
+          <h3>Order by Product Code</h3>
+          <form name="orderForm" onsubmit="return placeOrder()">
+            <label for="ocode">Product Code</label>
+            <input type="text" id="ocode" name="ocode">
+            <label for="oqty">Quantity</label>
+            <input type="text" id="oqty" name="oqty">
+            <input type="submit" class="btn" value="Order Now">
+          </form>
+          <p id="orderMessage"></p>
+        </div>
+        <div class="column main">
+          <h3>Available Products</h3>
+          <div id="shopTable"></div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- Customer order history -->
+    <div id="myorders" class="section">
+      <h3>My Orders</h3>
+      <div id="myOrdersTable"></div>
+    </div>
+ 
+    <!-- Customer account -->
+    <div id="account" class="section">
+      <div class="row">
+        <div class="column side">
+          <h3>My Profile</h3>
+          <p id="profileInfo"></p>
+        </div>
+        <div class="column main">
+          <h3>Change Password</h3>
+          <form name="passwordForm" onsubmit="return changePassword()">
+            <label for="oldpass">Old Password</label>
+            <input type="password" id="oldpass" name="oldpass">
+            <label for="newpass">New Password (at least 4 characters)</label>
+            <input type="password" id="newpass" name="newpass">
+            <label for="confpass">Confirm New Password</label>
+            <input type="password" id="confpass" name="confpass">
+            <input type="submit" class="btn" value="Change Password">
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- Footer -->
+  <div class="footer">
+    <p>Trivora Shop Management System | Dream • Innovate • Grow</p>
+  </div>
+ 
+  <!-- Fixed notice box: CSS position property -->
+  <div class="notice">
+    <b>Last Action</b>
+    <p id="noticeText">Please login to start.</p>
+  </div>
+ 
+  <!-- External JavaScript is placed at the bottom of the body -->
+  <script src="script.js"></script>
+</body>
+</html>
